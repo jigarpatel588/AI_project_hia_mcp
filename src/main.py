@@ -5,6 +5,7 @@ from components.sidebar import show_sidebar
 from components.analysis_form import show_analysis_form
 from components.footer import show_footer
 from config.app_config import APP_NAME, APP_TAGLINE, APP_DESCRIPTION, APP_ICON
+from mcp.simple_agent import SimpleMCPAnalysisAgent
 
 # Must be the first Streamlit command
 st.set_page_config(
@@ -15,6 +16,10 @@ st.set_page_config(
 
 # Initialize session state
 SessionManager.init_session()
+
+# Initialize MCP Analysis Agent
+if 'mcp_analysis_agent' not in st.session_state:
+    st.session_state.mcp_analysis_agent = SimpleMCPAnalysisAgent()
 
 # Hide all Streamlit form-related elements
 st.markdown("""

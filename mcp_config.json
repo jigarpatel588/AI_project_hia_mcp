@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "hia-health-agent": {
+      "command": "python",
+      "args": ["start_mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}

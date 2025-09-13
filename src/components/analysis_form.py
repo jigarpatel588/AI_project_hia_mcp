@@ -1,5 +1,5 @@
 import streamlit as st
-from services.ai_service import generate_analysis
+from mcp.simple_agent import SimpleMCPAnalysisAgent
 from config.prompts import SPECIALIST_PROMPTS
 from utils.pdf_extractor import extract_text_from_pdf
 from config.sample_data import SAMPLE_REPORT
@@ -75,22 +75,28 @@ def handle_form_submission(patient_name, age, gender, pdf_contents):
         st.error("Please fill in all fields")
         return
 
+    # Get MCP analysis agent
+    mcp_agent = st.session_state.get('mcp_analysis_agent')
+    if not mcp_agent:
+        st.error("MCP Analysis Agent not initialized")
+        return
+
     # Check rate limit first, outside of spinner
-    can_analyze, error_msg = generate_analysis(None, None, check_only=True)
+    can_analyze, error_msg = mcp_agent.check_rate_limit()
     if not can_analyze:
         st.error(error_msg)
         st.stop()
         return
 
-    with st.spinner("Analyzing report..."):
+    with st.spinner("Analyzing report with MCP..."):
         # Save user message and proceed with analysis
         st.session_state.auth_service.save_chat_message(
             st.session_state.current_session['id'],
             f"Analyzing report for patient: {patient_name}"
         )
         
-        # Generate analysis
-        result = generate_analysis({
+        # Generate analysis using MCP agent
+        result = mcp_agent.analyze_report({
             "patient_name": patient_name,
             "age": age,
             "gender": gender,
@@ -101,7 +107,7 @@ def handle_form_submission(patient_name, age, gender, pdf_contents):
             # Add model used information if available
             content = result["content"]
             if "model_used" in result:
-                model_info = f"\n\n*Analysis generated using {result['model_used']}*"
+                model_info = f"\n\n*Analysis generated using {result['model_used']} via MCP*"
                 content += model_info
                 
             st.session_state.auth_service.save_chat_message(

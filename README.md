@@ -25,6 +25,7 @@ AI Agent to analyze blood reports and provide detailed health insights.
 
 ## 🌟 Features
 
+- **MCP Architecture**: Model Context Protocol for modular AI tool communication
 - Intelligent agent-based architecture with multi-model cascade system
 - In-context learning from previous analyses and knowledge base building
 - Medical report analysis with personalized health insights
@@ -32,6 +33,7 @@ AI Agent to analyze blood reports and provide detailed health insights.
 - Secure user authentication and session management
 - Session history with report analysis tracking
 - Modern, responsive UI with real-time feedback
+- Extensible tool and resource system via MCP
 
 ## 🛠️ Tech Stack
 
@@ -44,6 +46,7 @@ AI Agent to analyze blood reports and provide detailed health insights.
 - **Database**: Supabase
 - **PDF Processing**: PDFPlumber
 - **Authentication**: Supabase Auth
+- **Architecture**: Model Context Protocol (MCP) for modular AI tool communication
 
 ## 🚀 Installation
 
@@ -95,56 +98,86 @@ You can use the SQL script provided at `public/db/script.sql` <a href="https://w
 streamlit run src\main.py
 ```
 
+## 🔧 MCP Architecture
+
+HIA now uses the Model Context Protocol (MCP) for modular AI tool communication. This provides better scalability, maintainability, and extensibility.
+
+### MCP Server
+
+Start the MCP server separately:
+
+```bash
+python start_mcp_server.py
+```
+
+### MCP Configuration
+
+The MCP server can be configured using environment variables or the `mcp_config.json` file:
+
+```json
+{
+  "mcpServers": {
+    "hia-health-agent": {
+      "command": "python",
+      "args": ["start_mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}
+```
+
+### Available MCP Tools
+
+- **health_analysis**: Analyzes health reports using AI models
+- **pdf_processor**: Extracts text and validates PDF files
+- **knowledge_base**: Manages health knowledge and learning patterns
+
+### Available MCP Resources
+
+- **health_knowledge**: Comprehensive medical knowledge base
+- **analysis_history**: Historical analysis data and patterns
+
+For detailed MCP architecture information, see [MCP_ARCHITECTURE.md](MCP_ARCHITECTURE.md).
+
 ## 📁 Project Structure
 
 ```
 hia/
 ├── requirements.txt
 ├── README.md
+├── MCP_ARCHITECTURE.md        # MCP architecture documentation
+├── mcp_config.json           # MCP server configuration
+├── start_mcp_server.py       # MCP server startup script
 ├── src/
-│   ├── main.py                 # Application entry point
-│   ├── auth/                   # Authentication related modules
-│   │   ├── auth_service.py     # Supabase auth integration
-│   │   └── session_manager.py  # Session management
-│   ├── components/             # UI Components
-│   │   ├── analysis_form.py    # Report analysis form
-│   │   ├── auth_pages.py       # Login/Signup pages
-│   │   ├── footer.py          # Footer component
-│   │   └── sidebar.py         # Sidebar navigation
-│   ├── config/                # Configuration files
-│   │   ├── app_config.py      # App settings
-│   │   └── prompts.py         # AI prompts
-│   ├── services/              # Service integrations
-│   │   └── ai_service.py      # AI service integration
-│   ├── agents/                # Agent-based architecture components
-│   │   ├── agent_manager.py   # Agent management
-│   │   └── model_fallback.py  # Model fallback logic
-│   └── utils/                 # Utility functions
-│       ├── validators.py      # Input validation
-│       └── pdf_extractor.py   # PDF processing
+│   ├── main.py               # Application entry point
+│   ├── auth/                 # Authentication related modules
+│   │   ├── auth_service.py   # Supabase auth integration
+│   │   └── session_manager.py # Session management
+│   ├── components/           # UI Components
+│   │   ├── analysis_form.py  # Report analysis form
+│   │   ├── auth_pages.py     # Login/Signup pages
+│   │   ├── footer.py        # Footer component
+│   │   └── sidebar.py       # Sidebar navigation
+│   ├── config/              # Configuration files
+│   │   ├── app_config.py    # App settings
+│   │   └── prompts.py       # AI prompts
+│   ├── services/            # Service integrations
+│   │   └── ai_service.py    # AI service integration (legacy)
+│   ├── agents/              # Agent-based architecture components
+│   │   ├── analysis_agent.py # Legacy analysis agent
+│   │   ├── mcp_analysis_agent.py # MCP-based analysis agent
+│   │   └── model_manager.py  # Model management
+│   ├── mcp/                 # Model Context Protocol implementation
+│   │   ├── __init__.py      # MCP module initialization
+│   │   ├── server.py        # MCP server implementation
+│   │   ├── client.py        # MCP client implementation
+│   │   ├── tools.py         # MCP tools (health analysis, PDF processing, etc.)
+│   │   ├── resources.py     # MCP resources (knowledge base, history)
+│   │   └── config.py        # MCP configuration
+│   └── utils/               # Utility functions
+│       ├── validators.py    # Input validation
+│       └── pdf_extractor.py # PDF processing
 ```
 
-## 👥 Contributing
-
-Contributions are welcome! Please read our [Contributing Guidelines](CONTRIBUTING.md) for details on how to submit pull requests, the development workflow, coding standards, and more.
-
-We appreciate all contributions, from reporting bugs and improving documentation to implementing new features.
-
-## 👨‍💻 Contributors
-
-Thanks to all the amazing contributors who have helped improve this project!
-
-| Avatar | Name | GitHub | Role | Contributions | PR(s) | Notes |
-|--------|------|--------|------|---------------|-------|-------|
-| <img src="https://github.com/harshhh28.png" width="50px" height="50px" alt="harshhh28 avatar"/> | Harsh Gajjar | [harshhh28](https://github.com/harshhh28) | Project Creator & Maintainer | Core implementation, Documentation | N/A | Lead Developer |
-| <img src="https://github.com/gaurav98095.png" width="50px" height="50px" alt="gaurav98095 avatar"/> | Gaurav | [gaurav98095](https://github.com/gaurav98095) | Contributor | DB Schema, bugs | [#1](https://github.com/harshhh28/hia/pull/1), [#5](https://github.com/harshhh28/hia/pull/5), [#6](https://github.com/harshhh28/hia/pull/6), [#7](https://github.com/harshhh28/hia/pull/7) | Database Design, bugs |
-
-<!-- To future contributors: Your profile will be added here when your PR is merged! -->
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/harshhh28/hia/blob/main/LICENSE) file for details.
-
-## 🙋‍♂️ Author
-
-Created by [Harsh Gajjar](https://harshgajjar.vercel.app)
