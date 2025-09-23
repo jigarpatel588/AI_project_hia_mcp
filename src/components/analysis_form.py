@@ -1,5 +1,5 @@
 import streamlit as st
-from mcp.simple_agent import SimpleMCPAnalysisAgent
+from agents.mcp_analysis_agent import MCPAnalysisAgent
 from config.prompts import SPECIALIST_PROMPTS
 from utils.pdf_extractor import extract_text_from_pdf
 from config.sample_data import SAMPLE_REPORT

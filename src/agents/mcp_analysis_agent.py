@@ -3,13 +3,11 @@ MCP-based Analysis Agent for HIA.
 Uses Model Context Protocol for communication and tool management.
 """
 
-import asyncio
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from datetime import datetime, timedelta
 
-from ..mcp.client import HIAMCPClientSync
-from ..mcp.config import get_mcp_config
+from hia_mcp.client import HIAMCPClientSync
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +18,9 @@ class MCPAnalysisAgent:
     """
     
     def __init__(self):
-        self.config = get_mcp_config()
+        # Inline defaults to avoid importing removed config module
+        self._rate_limit_enabled = True
+        self._max_analyses_per_day = 15
         self.mcp_client = HIAMCPClientSync()
         self._init_state()
         
@@ -29,13 +29,13 @@ class MCPAnalysisAgent:
         # This would typically be stored in a session or database
         self.analysis_count = 0
         self.last_analysis = datetime.now()
-        self.analysis_limit = self.config.max_analyses_per_day
+        self.analysis_limit = self._max_analyses_per_day
         self.models_used = {}
         self.knowledge_base = {}
         
     def check_rate_limit(self) -> tuple[bool, Optional[str]]:
         """Check if user has reached their analysis limit."""
-        if not self.config.rate_limit_enabled:
+        if not self._rate_limit_enabled:
             return True, None
             
         # Calculate time until reset

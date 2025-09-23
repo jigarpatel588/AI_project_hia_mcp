@@ -82,10 +82,10 @@ def test_simple_agent():
         # Add src to path
         sys.path.insert(0, 'src')
         
-        from mcp.simple_agent import SimpleMCPAnalysisAgent
+        from agents.mcp_analysis_agent import MCPAnalysisAgent
         
         # Initialize agent
-        agent = SimpleMCPAnalysisAgent()
+        agent = MCPAnalysisAgent()
         print("  ✅ Agent initialized")
         
         # Test rate limit
